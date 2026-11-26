@@ -1,0 +1,20 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# React
+node_modules/
+dist/
+
+# Environment secrets
+.env
+.env.*
+
+# Local database
+*.db
+instance/
+
+# Editor files
+.vscode/
