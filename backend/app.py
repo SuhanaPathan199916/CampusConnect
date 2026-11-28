@@ -19,37 +19,58 @@ from ai_engine import classify_complaint, generate_summary
 # 1. APPLICATION CONFIGURATION
 # ==================================================
 
+
 load_dotenv()
 
 app = Flask(__name__)
 
+# Secret key
 app.config["SECRET_KEY"] = os.getenv(
     "SECRET_KEY",
     "campus-development-secret-key-change-before-deployment"
 )
 
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///campus_issues.db"
+# Database configuration
+app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv(
+    "DATABASE_URL",
+    "sqlite:///campus_issues.db"
+)
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
+# Session configuration
 app.config["SESSION_COOKIE_HTTPONLY"] = True
-app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-app.config["SESSION_COOKIE_SECURE"] = False
+app.config["SESSION_COOKIE_SAMESITE"] = os.getenv(
+    "SESSION_COOKIE_SAMESITE", "Lax"
+)
+app.config["SESSION_COOKIE_SECURE"] = (
+    os.getenv("SESSION_COOKIE_SECURE", "false").lower() == "true"
+)
 
+# Initialize database
 db.init_app(app)
+
+# CORS configuration
+frontend_url = os.getenv("FRONTEND_URL", "").rstrip("/")
+
+allowed_origins = [
+    f"http://localhost:{port}"
+    for port in range(5173, 5181)
+] + [
+    f"http://127.0.0.1:{port}"
+    for port in range(5173, 5181)
+]
+
+if frontend_url:
+    allowed_origins.append(frontend_url)
 
 CORS(
     app,
-    origins=[
-        f"http://localhost:{port}"
-        for port in range(5173, 5181)
-    ] + [
-        f"http://127.0.0.1:{port}"
-        for port in range(5173, 5181)
-    ],
+    origins=allowed_origins,
     supports_credentials=True,
     allow_headers=["Content-Type"],
     methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
 )
+
 
 
 # ==================================================
