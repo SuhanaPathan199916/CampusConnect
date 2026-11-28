@@ -1,7 +1,7 @@
    import { useEffect, useMemo, useState } from "react";
 import "./App.css";
 
-const API_URL = "http://localhost:5000";
+const API_URL = "https://campusconnect-tryf.onrender.com";
 
 async function apiRequest(path, options = {}) {
   const response = await fetch(`${API_URL}${path}`, {
