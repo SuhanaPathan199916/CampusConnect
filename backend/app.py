@@ -1,8 +1,6 @@
-
 import os
 import re
 from functools import wraps
-
 from dotenv import load_dotenv
 from flask import Flask, request, jsonify, session
 from flask_cors import CORS
@@ -23,7 +21,6 @@ from ai_engine import classify_complaint, generate_summary
 load_dotenv()
 
 app = Flask(__name__)
-
 # Secret key
 app.config["SECRET_KEY"] = os.getenv(
     "SECRET_KEY",

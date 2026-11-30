@@ -1,35 +1,46 @@
-
 from getpass import getpass
-
 from app import app
 from extensions import db
 from models import User
 from werkzeug.security import generate_password_hash
 
-
 with app.app_context():
 
-    print("Create Campus Admin Account")
+    print("\n===== CAMPUSCONNECT ADMIN SETUP =====")
 
     name = input("Admin name: ").strip()
     email = input("Admin email: ").strip().lower()
-    password = getpass("Admin password (minimum 8 characters): ")
+    password = getpass("New admin password: ")
 
     if not name or not email or len(password) < 8:
-        print("Enter valid details. Password must have at least 8 characters.")
-
-    elif User.query.filter_by(email=email).first():
-        print("This email already exists.")
+        print("Invalid details. Password must contain at least 8 characters.")
 
     else:
-        admin = User(
-            name=name,
-            email=email,
-            password=generate_password_hash(password),
-            role="admin"
-        )
+        admin = User.query.filter_by(email=email).first()
 
-        db.session.add(admin)
-        db.session.commit()
+        if admin:
+            confirm = input(
+                "This email already exists. Make this account an admin? (yes/no): "
+            ).strip().lower()
 
-        print("Admin account created successfully!")
+            if confirm != "yes":
+                print("Operation cancelled.")
+            else:
+                admin.name = name
+                admin.password = generate_password_hash(password)
+                admin.role = "admin"
+
+                db.session.commit()
+                print("Admin account updated successfully!")
+        else:
+            admin = User(
+                name=name,
+                email=email,
+                password=generate_password_hash(password),
+                role="admin"
+            )
+
+            db.session.add(admin)
+            db.session.commit()
+
+            print("Admin account created successfully!")
